@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>cargo_toolchain</name>
+  <version>0.1.0</version>
+  <description>
+    On Debian and Ubuntu, exposes the latest versioned cargo binary (e.g. cargo-1.91) as 'cargo' via PATH.
+    Packages needing a recent Rust toolchain should depend on this.
+  </description>
+  <maintainer email="julien.enoch@zettascale.tech">Julien Enoch</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake_core</buildtool_depend>
+
+  <!-- `cargo-latest` rosdep key: installs a versioned cargo package on Ubuntu/Debian, just `cargo` elsewhere -->
+  <depend>cargo-latest</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
