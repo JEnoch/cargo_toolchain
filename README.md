@@ -1,20 +1,37 @@
 # cargo_toolchain
 
-A ROS 2 package exposing a versioned `cargo` binary from Ubuntu or Debian (e.g. `cargo-1.91`) as a plain
-`cargo` command on PATH during colcon builds. Packages that need Rust should declare a
-build dependency on this package instead of depending on `cargo` directly.
+Installs a `cargo` wrapper script in `bin/` that selects and delegates to the best
+available `cargo` binary on the system. Packages that need Rust should declare a build
+dependency on this package instead of depending on `cargo` directly.
 
-For other Linux distributions, their `cargo` package is used, as the Rust version is regularly updated for such package.
+The selection strategy is controlled at runtime via the `CARGO_SELECTION_STRATEGY`
+environment variable.
 
 ## How it works
 
-1. At CMake configure time, a glob on `/usr/bin/cargo-[0-9]*` finds the newest
-   versioned cargo installed on the system (natural-sort descending, picks first).
-2. At install time, a `cargo` symlink pointing to that binary is created in
-   `lib/cargo_toolchain/`.
-3. An ament environment hook (`env_hooks/cargo_toolchain.dsv.in`) prepends
-   `lib/cargo_toolchain/` to `PATH`. colcon sources this hook before building
-   any downstream package, so `cargo` resolves to the symlink automatically.
+1. The `scripts/cargo.sh` wrapper is installed as `bin/cargo` in the package prefix.
+2. The ament workspace setup adds `<prefix>/bin` to `PATH`, so `cargo` resolves to this
+   wrapper automatically when building downstream packages.
+3. At invocation time, the wrapper scans `PATH` for all `cargo` and `cargo-X.Y`
+   binaries, selects one according to `CARGO_SELECTION_STRATEGY`, and `exec`s it with
+   the original arguments.
+
+## Selection strategies
+
+| `CARGO_SELECTION_STRATEGY` | Behavior |
+| --- | --- |
+| `GREATEST_VERSION` *(default)* | Pick the binary reporting the highest `cargo --version`. |
+| `FIRST_IN_PATH` | Pick the first `cargo` or `cargo-X.Y` found in `PATH` order. |
+| `FIXED_PATH:<path>` | Use the binary at `<path>` directly. |
+| `FIXED_VERSION:<version>` | Use the binary whose version matches exactly; error if not found. |
+| `RUSTUP` | Use the cargo managed by `rustup which cargo`; error if rustup is absent. |
+
+Example — pin to a specific version:
+
+```bash
+export CARGO_SELECTION_STRATEGY=FIXED_VERSION:1.91.0
+colcon build --packages-up-to rmw_zenoh_cpp
+```
 
 ## Why a versioned cargo?
 
