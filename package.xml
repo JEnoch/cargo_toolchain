@@ -4,7 +4,9 @@
   <name>cargo_toolchain</name>
   <version>0.1.0</version>
   <description>
-    On Debian and Ubuntu, exposes the latest versioned cargo binary (e.g. cargo-1.91) as 'cargo' via PATH.
+    Sets CARGO_COMMAND to the most recent cargo available on the system, through an environment hook.
+    On Debian and Ubuntu that is a versioned binary such as /usr/bin/cargo-1.93, since the plain
+    'cargo' package stays pinned to the Rust version of the distribution release.
     Packages needing a recent Rust toolchain should depend on this.
   </description>
   <maintainer email="julien.enoch@zettascale.tech">Julien Enoch</maintainer>

@@ -1,0 +1,8 @@
+# Point CARGO_COMMAND at the cargo binary selected when cargo_toolchain was built.
+# An explicit value set by the user always wins.
+#
+# colcon builds normally use the generated cargo_command.dsv instead of this
+# script; it is kept for plain `source install/setup.bash` consumers.
+if [ -z "${CARGO_COMMAND:-}" ]; then
+  export CARGO_COMMAND="@CARGO_BIN@"
+fi
